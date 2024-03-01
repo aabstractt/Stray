@@ -1,6 +1,5 @@
 package it.bitrule.stray.common.protocol.handler.defaults;
 
-import it.bitrule.stray.common.StrayAPI;
 import it.bitrule.stray.common.protocol.ResponseServerUpdatePacket;
 import it.bitrule.stray.common.protocol.ServerHandshakePacket;
 import it.bitrule.stray.common.protocol.SingleServerClosedPacket;
@@ -20,8 +19,6 @@ public final class MonitorPacketHandler {
             throw new NullPointerException("The server name or group is null");
         }
 
-        if (serverName.equals(StrayAPI.getInstance().getServerName())) return;
-
         ServerInfo serverInfo = MonitorRegistry.getInstance()
                 .getServerInfoObjectCache()
                 .findById(serverName.toLowerCase())
@@ -30,6 +27,8 @@ public final class MonitorPacketHandler {
             MonitorRegistry.getInstance()
                     .getServerInfoObjectCache()
                     .add(serverName.toLowerCase(), new ServerInfo(serverName, serverGroup));
+
+            System.out.println("Adding!!");
 
             return;
         }
@@ -42,7 +41,6 @@ public final class MonitorPacketHandler {
 
         serverInfo.setForceClosed(false);
         serverInfo.setManuallyClosed(false);
-        serverInfo.setServerStatus(ServerStatus.ONLINE);
         serverInfo.setStartedAt(now);
         serverInfo.setLastUpdate(now);
 
@@ -50,6 +48,7 @@ public final class MonitorPacketHandler {
                 serverInfo,
                 ServerStatus.ONLINE
         );
+        serverInfo.setServerStatus(ServerStatus.ONLINE);
     }
 
     @InboundHandler
@@ -60,8 +59,6 @@ public final class MonitorPacketHandler {
         if (serverName == null || serverStatus == null) {
             throw new NullPointerException("The server name, group or status is null");
         }
-
-        if (serverName.equals(StrayAPI.getInstance().getServerName())) return;
 
         MonitorRegistry.getInstance()
                 .getServerInfoObjectCache()

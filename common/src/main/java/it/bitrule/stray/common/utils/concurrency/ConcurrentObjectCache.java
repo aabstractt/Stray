@@ -1,6 +1,5 @@
 package it.bitrule.stray.common.utils.concurrency;
 
-import it.bitrule.plorex.common.utils.JavaUtils;
 import lombok.NonNull;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +18,9 @@ public final class ConcurrentObjectCache<K, V> implements ObjectCache<K, V> {
     }
 
     public @NonNull Optional<V> find(@NonNull Predicate<V> filter) {
-        return JavaUtils.findFirst(this.localMap.values(), filter);
+        return this.localMap.values().stream()
+                .filter(filter)
+                .findFirst();
     }
 
     @Override

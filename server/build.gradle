@@ -1,0 +1,36 @@
+plugins {
+    alias(libs.plugins.shadow)
+    alias(libs.plugins.nukkitPluginYAML)
+}
+
+dependencies {
+    implementation(libs.commandapiNukkit.get())
+    implementation project(":common")
+
+    compileOnly(libs.promethus.get())
+    compileOnly libs.mot.get()
+}
+
+tasks {
+    build {
+        dependsOn(shadowJar)
+    }
+
+    shadowJar {
+        archiveFileName.set(rootProject.name + "-Server-v" + version + ".jar")
+    }
+
+    compileJava {
+        options.encoding = "UTF-8"
+        options.compilerArgs.add("-Xpkginfo:always")
+    }
+}
+
+nukkit {
+    main = "it.bitrule.stray.server.StrayServer"
+    api = ["1.0.0"]
+    version = "${project.version}"
+    authors = ["bitrule"]
+    description = "${findProperty("plugin-description")}"
+    name = "${findProperty("plugin-name")}"
+}

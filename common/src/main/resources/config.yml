@@ -1,0 +1,12 @@
+redis:
+  address: "127.0.0.1"
+  channel: "stray-dev"
+  password: ""
+  databaseId: 0
+
+server:
+  name: "bungeecord02"
+  group: "PROXIES"
+
+webhook-uri: "https://discord.com/api/webhooks/1171668870625509408/cF35Yq2WBH2s4tPERPchhTamNDlU6HtUuC7mBCCpWKR4r9mZHr0emEEX0pMR8LGdRvZk"
+metrics-address: "0.0.0.0:9955"

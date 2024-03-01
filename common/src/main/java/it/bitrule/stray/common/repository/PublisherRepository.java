@@ -1,7 +1,6 @@
 package it.bitrule.stray.common.repository;
 
-import it.bitrule.stray.common.protocol.CloudByteStream;
-import it.bitrule.stray.common.protocol.CloudPacket;
+import it.bitrule.stray.common.protocol.*;
 import it.bitrule.stray.common.protocol.handler.InboundHandler;
 import it.bitrule.stray.common.protocol.handler.OutboundHandler;
 import it.bitrule.stray.common.utils.concurrency.Promise;
@@ -18,7 +17,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 @RequiredArgsConstructor
 public final class PublisherRepository {
@@ -35,6 +33,12 @@ public final class PublisherRepository {
     public void start() {
         this.thread = new Thread(() -> this.redisRepository.runCommand(jedis -> jedis.subscribe(this.jedisPubSub = new Subscription(), this.channelName.getBytes(StandardCharsets.UTF_8))));
         this.thread.start();
+
+        this.registerPacket(
+                new ResponseServerUpdatePacket(),
+                new SingleServerClosedPacket(),
+                new ServerHandshakePacket()
+        );
     }
 
     /**

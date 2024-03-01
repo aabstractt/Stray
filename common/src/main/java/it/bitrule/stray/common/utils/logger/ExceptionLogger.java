@@ -1,6 +1,6 @@
 package it.bitrule.stray.common.utils.logger;
 
-import it.bitrule.plorex.common.utils.concurrency.Promise;
+import it.bitrule.stray.common.utils.concurrency.Promise;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 

@@ -1,3 +1,25 @@
 plugins {
     alias(libs.plugins.shadow)
 }
+
+dependencies {
+    implementation project(":common")
+
+    compileOnly libs.waterdog.get()
+    implementation libs.jedis.get()
+}
+
+tasks {
+    build {
+        dependsOn(shadowJar)
+    }
+
+    shadowJar {
+        archiveFileName.set(rootProject.name + "-Proxy-v" + version + ".jar")
+    }
+
+    compileJava {
+        options.encoding = "UTF-8"
+        options.compilerArgs.add("-Xpkginfo:always")
+    }
+}

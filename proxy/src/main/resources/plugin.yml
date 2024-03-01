@@ -1,0 +1,5 @@
+name: Stray
+version: 2024.0301.1
+main: it.bitrule.stray.proxy.StrayProxy
+author: bitrule
+description: A proxy plugin

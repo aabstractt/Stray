@@ -1,5 +1,7 @@
 package it.bitrule.stray.common.metrics;
 
+import it.bitrule.stray.common.metrics.impl.CPUMetric;
+import it.bitrule.stray.common.metrics.impl.MemoryMetric;
 import it.bitrule.stray.common.metrics.impl.Metric;
 import lombok.Getter;
 import lombok.NonNull;
@@ -19,6 +21,11 @@ public final class MetricsService {
 
     public void start(@NonNull String address) {
         this.metricsServer = new MetricsServer();
+
+        this.registerMetric(
+                new MemoryMetric(),
+                new CPUMetric()
+        );
         this.metrics.forEach(Metric::register);
 
         try {
