@@ -1,0 +1,52 @@
+import it.bitrule.plorex.script.ASpotlessPlugin
+import it.bitrule.plorex.script.CommonPlugin
+import it.bitrule.plorex.script.PublishPlugin
+
+plugins {
+    id 'java'
+    id 'maven-publish'
+    id 'idea'
+    alias(libs.plugins.shadow)
+}
+
+subprojects {
+    version = rootProject.version
+
+    apply plugin: ASpotlessPlugin
+    apply plugin: PublishPlugin
+    apply plugin: CommonPlugin
+    apply plugin: 'java'
+
+    repositories {
+        mavenLocal()
+    }
+
+    //Automatically download dependencies source code
+    idea {
+        module {
+            downloadSources = true
+            downloadJavadoc = false
+        }
+    }
+
+    dependencies {
+        implementation rootProject.libs.annotations.get()
+        implementation rootProject.libs.lombok.get()
+
+        annotationProcessor rootProject.libs.lombok.get()
+    }
+
+    tasks {
+        build {
+            dependsOn(spotlessApply)
+        }
+    }
+
+    tasks.withType(AbstractCopyTask).configureEach {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+
+    java {
+        withSourcesJar()
+    }
+}
