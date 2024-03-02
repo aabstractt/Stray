@@ -110,6 +110,8 @@ public final class StrayAPI {
     }
 
     public void shutdown() {
+        MetricsService.getInstance().stop();
+
         if (this.publisherRepository == null) {
             throw new IllegalStateException("An error occurred while try inject BridgeRepository");
         }

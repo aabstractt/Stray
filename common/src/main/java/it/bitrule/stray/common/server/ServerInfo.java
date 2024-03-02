@@ -10,8 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.PriorityQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @RequiredArgsConstructor @Data
@@ -34,7 +33,10 @@ public final class ServerInfo {
     private boolean manuallyClosed = false;
     private boolean forceClosed = true;
 
-    private final @NonNull List<QueueSlot> queueSlots = new LinkedList<>();
+    private final @NonNull PriorityQueue<QueueSlot> queueSlots = new PriorityQueue<>(Comparator.comparingInt(QueueSlot::getPriority)
+            .reversed()
+            .thenComparingLong(QueueSlot::getSinceJoined)
+    );
 
     /**
      * Refreshes the positions of the players in the queue
@@ -46,29 +48,24 @@ public final class ServerInfo {
         String serverDisplayName = getDisplayName(this.name, this.serverStatus);
         int size = this.queueSlots.size();
 
-        this.queueSlots.stream()
-                .sorted(Comparator.comparingInt(QueueSlot::getPriority)
-                        .thenComparing(QueueSlot::getSinceJoined)
-                        .reversed()
-                )
-                .forEach(queueSlot -> {
-                    if (queueSlot.getSlot() != 0) {
-                        queueSlot.setSlot(slotCounter.getAndIncrement());
-                    }
+        for (QueueSlot queueSlot : this.queueSlots) {
+            if (queueSlot.getSlot() != 0) {
+                queueSlot.setSlot(slotCounter.getAndIncrement());
+            }
 
-                    StrayAPI.getPublisherRepository().publish(
-                            ResponsePlayerStatusPacket.create(
-                                    queueSlot.getXuid(),
-                                    serverDisplayName,
-                                    queueSlot.getSlot(),
-                                    size,
-                                    this.currentPlayers,
-                                    this.maxSlots,
-                                    sourceXuid != null && sourceXuid.equals(queueSlot.getXuid())
-                            ),
-                            false
-                    );
-                });
+            StrayAPI.getPublisherRepository().publish(
+                    ResponsePlayerStatusPacket.create(
+                            queueSlot.getXuid(),
+                            serverDisplayName,
+                            queueSlot.getSlot(),
+                            size,
+                            this.currentPlayers,
+                            this.maxSlots,
+                            sourceXuid != null && sourceXuid.equals(queueSlot.getXuid())
+                    ),
+                    false
+            );
+        }
 
         StrayAPI.getPublisherRepository().publish(
                 ServerQueueUpdatePacket.create(
@@ -87,8 +84,7 @@ public final class ServerInfo {
     public void poll() {
         if (!this.serverStatus.equals(ServerStatus.ONLINE)) return;
 
-        QueueSlot queueSlot = this.queueSlots.stream().max(Comparator.comparingInt(QueueSlot::getPriority)
-                .thenComparing(QueueSlot::getSinceJoined)).orElse(null);
+        QueueSlot queueSlot = this.queueSlots.peek();
 
         if (queueSlot == null) return;
         if (System.currentTimeMillis() - queueSlot.getSinceJoined() < 1500L) return;

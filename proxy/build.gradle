@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation project(":common")
 
+    compileOnly libs.promethus.get()
     compileOnly libs.waterdog.get()
     implementation libs.jedis.get()
 }

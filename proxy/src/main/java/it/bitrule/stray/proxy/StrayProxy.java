@@ -4,6 +4,7 @@ import dev.waterdog.waterdogpe.event.defaults.PlayerDisconnectedEvent;
 import dev.waterdog.waterdogpe.event.defaults.ServerTransferRequestEvent;
 import dev.waterdog.waterdogpe.plugin.Plugin;
 import it.bitrule.stray.common.StrayAPI;
+import it.bitrule.stray.common.metrics.MetricsService;
 import it.bitrule.stray.common.registry.MonitorRegistry;
 import it.bitrule.stray.common.server.ServerInfo;
 import it.bitrule.stray.common.server.ServerStatus;
@@ -14,6 +15,7 @@ import it.bitrule.stray.proxy.handler.ReconnectHandler;
 import it.bitrule.stray.proxy.handler.protocol.QueuePacketHandler;
 import it.bitrule.stray.proxy.listener.PlayerDisconnectedListener;
 import it.bitrule.stray.proxy.listener.ServerTransferRequestListener;
+import it.bitrule.stray.proxy.metrics.QueueMetrics;
 import it.bitrule.stray.proxy.utils.ProxyConfiguration;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +43,7 @@ public final class StrayProxy extends Plugin {
                 this.getConfig().getString("webhook-uri")
         ));
 
+        MetricsService.getInstance().registerMetric(new QueueMetrics());
         StrayAPI.getInstance().start(new ProxyConfiguration(this.getConfig()));
         StrayAPI.getPublisherRepository().addPacketHandler(new QueuePacketHandler());
 

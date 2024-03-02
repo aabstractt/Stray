@@ -27,7 +27,7 @@ public final class ReconnectHandler extends Balancer implements IReconnectHandle
 
         it.bitrule.stray.common.server.ServerInfo serverInfo = getLowestServer(oldServerInfo.getServerName(), available);
         if (serverInfo == null) return null;
-        if (serverInfo.getServerStatus().ordinal() > available.ordinal()) return null;
+        if (available.ordinal() > serverInfo.getServerStatus().ordinal()) return null;
         if (serverInfo.getName().equals(oldServerInfo.getServerName())) return null;
 
         return ProxyServer.getInstance().getServerInfo(serverInfo.getName());

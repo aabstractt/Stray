@@ -3,8 +3,9 @@ package it.bitrule.stray.common.server.queue;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
-@RequiredArgsConstructor @Data
+@RequiredArgsConstructor @Data @ToString
 public final class QueueSlot {
 
     private final @NonNull String xuid;
