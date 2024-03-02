@@ -9,6 +9,8 @@ dependencies {
 
     compileOnly(libs.promethus.get())
     compileOnly libs.mot.get()
+
+    compileOnly files("lib/winker-server-2023.06.19.jar")
 }
 
 tasks {

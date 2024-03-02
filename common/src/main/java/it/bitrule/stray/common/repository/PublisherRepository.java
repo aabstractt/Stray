@@ -37,7 +37,9 @@ public final class PublisherRepository {
         this.registerPacket(
                 new ResponseServerUpdatePacket(),
                 new SingleServerClosedPacket(),
-                new ServerHandshakePacket()
+                new ServerHandshakePacket(),
+                new RequestPlayerStatusPacket(),
+                new ResponsePlayerStatusPacket()
         );
     }
 

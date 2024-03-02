@@ -11,6 +11,7 @@ import it.bitrule.stray.common.utils.concurrency.Promise;
 import it.bitrule.stray.common.utils.logger.ExceptionLogger;
 import it.bitrule.stray.proxy.handler.JoinHandler;
 import it.bitrule.stray.proxy.handler.ReconnectHandler;
+import it.bitrule.stray.proxy.handler.protocol.QueuePacketHandler;
 import it.bitrule.stray.proxy.listener.PlayerDisconnectedListener;
 import it.bitrule.stray.proxy.listener.ServerTransferRequestListener;
 import it.bitrule.stray.proxy.utils.ProxyConfiguration;
@@ -41,6 +42,8 @@ public final class StrayProxy extends Plugin {
         ));
 
         StrayAPI.getInstance().start(new ProxyConfiguration(this.getConfig()));
+        StrayAPI.getPublisherRepository().addPacketHandler(new QueuePacketHandler());
+
         MonitorRegistry.getInstance().load(this::onServerStatusChange);
 
         this.getProxy().getEventManager().subscribe(ServerTransferRequestEvent.class, ServerTransferRequestListener::onServerTransferRequestEvent);
@@ -53,6 +56,16 @@ public final class StrayProxy extends Plugin {
 
         this.getProxy().setReconnectHandler(new ReconnectHandler(defaultGroup));
         this.getProxy().setJoinHandler(new JoinHandler(defaultGroup));
+
+        this.getProxy().getScheduler().scheduleRepeating(
+                () -> {
+                    for (ServerInfo serverInfo : MonitorRegistry.getInstance().getServerInfoObjectCache().values()) {
+                        serverInfo.poll();
+                    }
+                },
+                30,
+                true
+        );
     }
 
     /**

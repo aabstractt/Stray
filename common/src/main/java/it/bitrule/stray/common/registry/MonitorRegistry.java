@@ -37,6 +37,8 @@ public final class MonitorRegistry {
     public void load(@NonNull BiConsumer<ServerInfo, ServerStatus> serverStatusChangeConsumer) {
         this.serverStatusChangeConsumer = serverStatusChangeConsumer;
 
+        if (!StrayAPI.getInstance().getServerGroup().equalsIgnoreCase("proxies")) return;
+
         TaskScheduler.getInstance().repeating(
                 () -> {
                     for (ServerInfo serverInfo : this.serverInfoObjectCache.values()) {
@@ -47,6 +49,8 @@ public final class MonitorRegistry {
 
                         serverInfo.setForceClosed(true);
                         serverInfo.setManuallyClosed(false);
+
+                        System.out.println("Offline");
 
                         StrayAPI.getPublisherRepository().publish(
                                 ResponseServerUpdatePacket.create(

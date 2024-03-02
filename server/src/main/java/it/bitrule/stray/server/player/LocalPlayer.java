@@ -5,6 +5,9 @@ import cn.nukkit.Server;
 import cn.nukkit.network.protocol.types.DisplaySlot;
 import cn.nukkit.network.protocol.types.SortOrder;
 import cn.nukkit.utils.TextFormat;
+import it.bitrule.stray.common.server.queue.QueueInfo;
+import it.bitrule.stray.common.server.queue.QueueSlot;
+import it.bitrule.stray.common.utils.concurrency.Promise;
 import it.bitrule.stray.server.player.scoreboard.ScoreboardLine;
 import it.bitrule.stray.server.player.scoreboard.UpdateStatus;
 import it.bitrule.stray.server.player.scoreboard.packets.RemoveObjectivePacket;
@@ -34,6 +37,14 @@ public final class LocalPlayer {
      * The name of the player
      */
     private final @NonNull String name;
+    /**
+     * The queue slot of the player
+     */
+    private @Nullable QueueSlot queueSlot;
+    /**
+     * The queue info promise of the player
+     */
+    private @Nullable Promise<QueueInfo> queueInfoPromise;
 
     /**
      * The scoreboard lines of the player

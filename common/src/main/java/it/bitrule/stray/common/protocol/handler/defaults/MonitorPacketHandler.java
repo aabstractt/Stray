@@ -28,8 +28,6 @@ public final class MonitorPacketHandler {
                     .getServerInfoObjectCache()
                     .add(serverName.toLowerCase(), new ServerInfo(serverName, serverGroup));
 
-            System.out.println("Adding!!");
-
             return;
         }
 
@@ -64,15 +62,12 @@ public final class MonitorPacketHandler {
                 .getServerInfoObjectCache()
                 .findById(serverName.toLowerCase())
                 .ifPresent(serverInfo -> {
-                    serverInfo.setServerStatus(serverStatus);
-
                     serverInfo.setCurrentPlayers(packet.getCurrentPlayers());
                     serverInfo.setMaxSlots(packet.getMaxSlots());
 
                     serverInfo.setLastUpdate(System.currentTimeMillis());
 
-                    ServerStatus oldServerStatus = serverInfo.getServerStatus();
-                    if (oldServerStatus.equals(serverStatus)) return;
+                    if (serverInfo.getServerStatus().equals(serverStatus)) return;
 
                     if (!serverInfo.isManuallyClosed()) {
                         serverInfo.setForceClosed(serverStatus.equals(ServerStatus.OFFLINE));

@@ -22,7 +22,7 @@ public final class ServerTransferRequestListener {
 
         MonitorRegistry.getInstance()
                 .getServerInfoObjectCache()
-                .findById(targetServer.getServerName())
+                .findById(targetServer.getServerName().toLowerCase())
                 .ifPresentOrElse(
                         localServerInfo -> {
                             if (!localServerInfo.getServerStatus().equals(ServerStatus.OFFLINE)) return;

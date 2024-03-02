@@ -28,8 +28,14 @@ public final class Promise<T> {
 
     private final @NonNull CompletableFuture<T> backingFuture;
 
+    private boolean done = false;
+
     public Promise() {
         this.backingFuture = new CompletableFuture<>();
+    }
+
+    public boolean isDone() {
+        return this.done;
     }
 
     /**
@@ -108,6 +114,8 @@ public final class Promise<T> {
 
     public void complete(@Nullable T value) {
         this.backingFuture.complete(value);
+
+        this.done = true;
     }
 
     public void completeExceptionally(@NonNull Throwable throwable) {

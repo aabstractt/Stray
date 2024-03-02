@@ -10,12 +10,17 @@ import it.bitrule.stray.common.protocol.SingleServerClosedPacket;
 import it.bitrule.stray.common.registry.MonitorRegistry;
 import it.bitrule.stray.common.server.ServerInfo;
 import it.bitrule.stray.common.server.ServerStatus;
+import it.bitrule.stray.common.utils.concurrency.ConcurrentObjectCache;
+import it.bitrule.stray.common.utils.concurrency.ObjectCache;
 import it.bitrule.stray.common.utils.logger.ExceptionLogger;
 import it.bitrule.stray.common.utils.scheduler.CancelException;
 import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
+import it.bitrule.stray.server.command.JoinQueueCommand;
+import it.bitrule.stray.server.command.LeaveQueueCommand;
 import it.bitrule.stray.server.listener.EventListener;
 import it.bitrule.stray.server.listener.handler.ServerPacketHandler;
 import it.bitrule.stray.server.metrics.*;
+import it.bitrule.stray.server.player.LocalPlayer;
 import it.bitrule.stray.server.utils.ServerConfiguration;
 import lombok.Getter;
 import lombok.NonNull;
@@ -36,6 +41,11 @@ public final class StrayServer extends PluginBase {
 
         return instance;
     }
+
+    /**
+     * Local player object cache
+     */
+    private final @NonNull ObjectCache<String, LocalPlayer> playerObjectCache = new ConcurrentObjectCache<>();
 
     /**
      * Server name
@@ -104,6 +114,9 @@ public final class StrayServer extends PluginBase {
         );
 
         this.getServer().getPluginManager().registerEvents(new EventListener(this.getConfig().getSection("scoreboard.lines").getAllMap()), this);
+
+        this.getServer().getCommandMap().register("joinqueue", new JoinQueueCommand("joinqueue", "Join the queue for a server"));
+        this.getServer().getCommandMap().register("leavequeue", new LeaveQueueCommand("leavequeue", "Leave the queue for a server"));
     }
 
     public void onDisable() {
