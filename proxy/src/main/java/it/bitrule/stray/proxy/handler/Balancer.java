@@ -33,17 +33,9 @@ public abstract class Balancer {
         if (values.isEmpty()) return null;
 
         for (ServerInfo serverInfo : values) {
-            if (!serverInfo.getGroup().equalsIgnoreCase(this.defaultGroup)) {
-                System.out.println("no equals group");
+            if (!serverInfo.getGroup().equalsIgnoreCase(this.defaultGroup)) continue;
 
-                continue;
-            }
-
-            if (serverInfo.getServerStatus().ordinal() < available.ordinal()) {
-                System.out.println("no available status");
-
-                continue;
-            }
+            if (serverInfo.getServerStatus().ordinal() < available.ordinal()) continue;
             if (serverInfo.getCurrentPlayers() >= serverInfo.getMaxSlots()) continue;
             if (serverInfo.getName().equals(except)) continue;
 

@@ -5,6 +5,9 @@ import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerJoinEvent;
 import cn.nukkit.event.player.PlayerQuitEvent;
+import it.bitrule.stray.common.StrayAPI;
+import it.bitrule.stray.common.protocol.RequestPlayerStatusPacket;
+import it.bitrule.stray.common.server.queue.QueueSlot;
 import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
 import it.bitrule.stray.server.StrayServer;
 import it.bitrule.stray.server.player.LocalPlayer;
@@ -69,5 +72,20 @@ public final class EventListener implements Listener {
         if (localPlayer == null) return;
 
         localPlayer.hide();
+
+        QueueSlot queueSlot = localPlayer.getQueueSlot();
+        if (queueSlot == null) return;
+
+        StrayAPI.getPublisherRepository().publish(
+                RequestPlayerStatusPacket.create(
+                        queueSlot.getXuid(),
+                        queueSlot.getName(),
+                        queueSlot.getServerName(),
+                        "bungeecord01",
+                        -1,
+                        -1
+                ),
+                true
+        );
     }
 }

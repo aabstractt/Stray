@@ -39,7 +39,8 @@ public final class PublisherRepository {
                 new SingleServerClosedPacket(),
                 new ServerHandshakePacket(),
                 new RequestPlayerStatusPacket(),
-                new ResponsePlayerStatusPacket()
+                new ResponsePlayerStatusPacket(),
+                new ServerQueueUpdatePacket()
         );
     }
 

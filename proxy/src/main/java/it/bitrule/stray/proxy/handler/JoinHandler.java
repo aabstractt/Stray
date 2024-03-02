@@ -18,16 +18,10 @@ public final class JoinHandler extends Balancer implements IJoinHandler {
         lock(proxiedPlayer);
 
         ServerStatus available = proxiedPlayer.hasPermission("stray.maintance.bypass") ? ServerStatus.MAINTENANCE : ServerStatus.ONLINE;
-        System.out.println("available > " + available);
 
         it.bitrule.stray.common.server.ServerInfo serverInfo = getLowestServer(null, available);
-        System.out.println("server available? " + serverInfo);
-
         if (serverInfo == null) return null;
-        if (available.ordinal() > serverInfo.getServerStatus().ordinal()) {
-            System.out.println("server status not available");
-            return null;
-        }
+        if (available.ordinal() > serverInfo.getServerStatus().ordinal()) return null;
 
         return ProxyServer.getInstance().getServerInfo(serverInfo.getName());
     }

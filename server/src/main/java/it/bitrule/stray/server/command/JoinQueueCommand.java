@@ -46,6 +46,18 @@ public final class JoinQueueCommand extends Command {
             return true;
         }
 
+        if (serverInfo.getGroup().equalsIgnoreCase("Lobbies")) {
+            sender.sendMessage(TextFormat.RED + "You cannot join the queue for a lobby server!");
+
+            return true;
+        }
+
+        if (serverInfo.getName().equalsIgnoreCase(StrayAPI.getInstance().getServerName())) {
+            sender.sendMessage(TextFormat.RED + "You are already on the server " + serverInfo.getName() + "!");
+
+            return true;
+        }
+
         LocalPlayer localPlayer = StrayServer.getInstance()
                 .getPlayerObjectCache()
                 .findById(((Player) sender).getLoginChainData().getXUID())
@@ -62,8 +74,6 @@ public final class JoinQueueCommand extends Command {
 
             return true;
         }
-
-        System.out.println("adding to queue!");
 
         long now = System.currentTimeMillis();
         int priority = ServerPacketHandler.getPlayerGroupPriority(((Player) sender).getLoginChainData().getXUID());
@@ -84,10 +94,17 @@ public final class JoinQueueCommand extends Command {
                 return;
             }
 
+            QueueSlot newQueueSlot = localPlayer.getQueueSlot();
+            if (newQueueSlot == null) return;
+
+            newQueueSlot.setSlot(queueInfo.getPosition());
+
             String message = "&aYou have joined the queue for &6" + queueInfo.getDisplayName() + "&a!\n";
             message += ServerPacketHandler.wrapMessage(((Player) sender).getLoginChainData().getXUID(), queueInfo);
 
             sender.sendMessage(TextFormat.colorize(message));
+
+            localPlayer.setQueueInfoPromise(null);
         });
 
         localPlayer.setQueueInfoPromise(promise);
@@ -97,7 +114,7 @@ public final class JoinQueueCommand extends Command {
                         ((Player) sender).getLoginChainData().getXUID(),
                         sender.getName(),
                         serverInfo.getName(),
-                        "bungeecord02",
+                        "bungeecord01",
                         now,
                         priority
                 ),

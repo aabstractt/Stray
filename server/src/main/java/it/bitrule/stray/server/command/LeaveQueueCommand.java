@@ -55,6 +55,9 @@ public final class LeaveQueueCommand extends Command {
 
         sender.sendMessage(TextFormat.GREEN + "You have left the queue for " + queueSlot.getServerName() + "!");
 
+        localPlayer.setQueueSlot(null);
+        localPlayer.setQueueInfoPromise(null);
+
         return true;
     }
 }

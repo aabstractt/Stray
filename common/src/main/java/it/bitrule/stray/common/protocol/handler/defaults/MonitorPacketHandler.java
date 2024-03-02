@@ -2,6 +2,7 @@ package it.bitrule.stray.common.protocol.handler.defaults;
 
 import it.bitrule.stray.common.protocol.ResponseServerUpdatePacket;
 import it.bitrule.stray.common.protocol.ServerHandshakePacket;
+import it.bitrule.stray.common.protocol.ServerQueueUpdatePacket;
 import it.bitrule.stray.common.protocol.SingleServerClosedPacket;
 import it.bitrule.stray.common.protocol.handler.InboundHandler;
 import it.bitrule.stray.common.registry.MonitorRegistry;
@@ -15,7 +16,8 @@ public final class MonitorPacketHandler {
     public void onServerHandshakePacket(@NonNull ServerHandshakePacket packet) {
         String serverName = packet.getServerName();
         String serverGroup = packet.getServerGroup();
-        if (serverName == null || serverGroup == null) {
+        ServerStatus serverStatus = packet.getServerStatus();
+        if (serverName == null || serverGroup == null || serverStatus == null) {
             throw new NullPointerException("The server name or group is null");
         }
 
@@ -26,14 +28,13 @@ public final class MonitorPacketHandler {
         if (serverInfo == null) {
             MonitorRegistry.getInstance()
                     .getServerInfoObjectCache()
-                    .add(serverName.toLowerCase(), new ServerInfo(serverName, serverGroup));
-
-            return;
+                    .add(serverName.toLowerCase(), serverInfo = new ServerInfo(serverName, serverGroup));
         }
 
         long now = System.currentTimeMillis();
 
         serverInfo.setLastHandshakeUpdate(now);
+        serverInfo.setMaxSlots(packet.getMaxPlayers());
 
         if (!serverInfo.isForceClosed() && !serverInfo.isManuallyClosed()) return;
 
@@ -44,9 +45,9 @@ public final class MonitorPacketHandler {
 
         MonitorRegistry.getInstance().onServerStatusChange(
                 serverInfo,
-                ServerStatus.ONLINE
+                serverStatus
         );
-        serverInfo.setServerStatus(ServerStatus.ONLINE);
+        serverInfo.setServerStatus(serverStatus);
     }
 
     @InboundHandler
@@ -104,5 +105,20 @@ public final class MonitorPacketHandler {
 
                     serverInfo.setServerStatus(ServerStatus.OFFLINE);
                 });
+    }
+
+    @InboundHandler
+    public void handleServerQueueUpdatePacket(@NonNull ServerQueueUpdatePacket packet) {
+        if (packet.getServerName() == null) {
+            throw new IllegalStateException("ServerQueueUpdatePacket is not fully initialized!");
+        }
+
+        ServerInfo serverInfo = MonitorRegistry.getInstance()
+                .getServerInfoObjectCache()
+                .findById(packet.getServerName().toLowerCase())
+                .orElse(null);
+        if (serverInfo == null) return;
+
+        serverInfo.setQueuedPlayers(packet.getCurrentPlayers());
     }
 }

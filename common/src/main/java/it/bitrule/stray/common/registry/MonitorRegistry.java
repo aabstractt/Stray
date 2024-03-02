@@ -50,8 +50,6 @@ public final class MonitorRegistry {
                         serverInfo.setForceClosed(true);
                         serverInfo.setManuallyClosed(false);
 
-                        System.out.println("Offline");
-
                         StrayAPI.getPublisherRepository().publish(
                                 ResponseServerUpdatePacket.create(
                                         serverInfo.getName(),

@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(libs.commandapiNukkit.get())
+    implementation libs.miwiklark.get()
     implementation project(":common")
 
     compileOnly(libs.promethus.get())

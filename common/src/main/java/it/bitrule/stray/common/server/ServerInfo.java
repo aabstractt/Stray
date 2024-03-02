@@ -2,6 +2,7 @@ package it.bitrule.stray.common.server;
 
 import it.bitrule.stray.common.StrayAPI;
 import it.bitrule.stray.common.protocol.ResponsePlayerStatusPacket;
+import it.bitrule.stray.common.protocol.ServerQueueUpdatePacket;
 import it.bitrule.stray.common.server.queue.QueueSlot;
 import lombok.Data;
 import lombok.NonNull;
@@ -27,6 +28,7 @@ public final class ServerInfo {
     private long startedAt = 0L;
 
     private int currentPlayers = 0;
+    private int queuedPlayers = 0;
     private int maxSlots = 20;
 
     private boolean manuallyClosed = false;
@@ -41,7 +43,7 @@ public final class ServerInfo {
     public void refreshPositions(@Nullable String sourceXuid) {
         AtomicInteger slotCounter = new AtomicInteger(1);
 
-        String serverDisplayName = this.name + (this.serverStatus.equals(ServerStatus.MAINTENANCE) ? " &c(Whitelisted)" : "");
+        String serverDisplayName = getDisplayName(this.name, this.serverStatus);
         int size = this.queueSlots.size();
 
         this.queueSlots.stream()
@@ -67,32 +69,46 @@ public final class ServerInfo {
                             false
                     );
                 });
+
+        StrayAPI.getPublisherRepository().publish(
+                ServerQueueUpdatePacket.create(
+                        this.name,
+                        (int) this.queueSlots.stream()
+                                .filter(queueSlot -> queueSlot.getSlot() != 0)
+                                .count()
+                ),
+                false
+        );
     }
 
     /**
      * Polls the queue
      */
     public void poll() {
+        if (!this.serverStatus.equals(ServerStatus.ONLINE)) return;
+
         QueueSlot queueSlot = this.queueSlots.stream().max(Comparator.comparingInt(QueueSlot::getPriority)
                 .thenComparing(QueueSlot::getSinceJoined)).orElse(null);
 
-        if (queueSlot == null) {
-            System.out.println("Nop");
-
-            return;
-        }
-        if (System.currentTimeMillis() - queueSlot.getSinceJoined() < 1500L) {
-
-            System.out.println("no time");
-            return;
-        }
+        if (queueSlot == null) return;
+        if (System.currentTimeMillis() - queueSlot.getSinceJoined() < 1500L) return;
 
         queueSlot.setSlot(0);
 
         this.refreshPositions(null);
 
         this.queueSlots.remove(queueSlot);
+    }
 
-        System.out.println("pushing!");
+    /**
+     * Wraps the message
+     * @return The wrapped message
+     */
+    public static @NonNull String getDisplayName(@NonNull String serverName, @NonNull ServerStatus serverStatus) {
+        return serverName + switch (serverStatus) {
+            case MAINTENANCE -> " &c(Whitelisted)";
+            case OFFLINE -> " &c(Offline)";
+            default -> "";
+        };
     }
 }

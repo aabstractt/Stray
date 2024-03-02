@@ -1,7 +1,15 @@
 package it.bitrule.stray.server;
 
 import cn.nukkit.Player;
+import cn.nukkit.Server;
+import cn.nukkit.level.Level;
+import cn.nukkit.level.Location;
+import cn.nukkit.level.Position;
+import cn.nukkit.math.Vector3;
 import cn.nukkit.plugin.PluginBase;
+import cn.nukkit.utils.TextFormat;
+import com.google.gson.*;
+import it.bitrule.miwiklark.common.Miwiklark;
 import it.bitrule.stray.common.StrayAPI;
 import it.bitrule.stray.common.metrics.MetricsService;
 import it.bitrule.stray.common.protocol.ResponseServerUpdatePacket;
@@ -10,6 +18,8 @@ import it.bitrule.stray.common.protocol.SingleServerClosedPacket;
 import it.bitrule.stray.common.registry.MonitorRegistry;
 import it.bitrule.stray.common.server.ServerInfo;
 import it.bitrule.stray.common.server.ServerStatus;
+import it.bitrule.stray.common.server.queue.QueueInfo;
+import it.bitrule.stray.common.server.queue.QueueSlot;
 import it.bitrule.stray.common.utils.concurrency.ConcurrentObjectCache;
 import it.bitrule.stray.common.utils.concurrency.ObjectCache;
 import it.bitrule.stray.common.utils.logger.ExceptionLogger;
@@ -17,6 +27,7 @@ import it.bitrule.stray.common.utils.scheduler.CancelException;
 import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
 import it.bitrule.stray.server.command.JoinQueueCommand;
 import it.bitrule.stray.server.command.LeaveQueueCommand;
+import it.bitrule.stray.server.command.LobbyCommand;
 import it.bitrule.stray.server.listener.EventListener;
 import it.bitrule.stray.server.listener.handler.ServerPacketHandler;
 import it.bitrule.stray.server.metrics.*;
@@ -26,6 +37,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.lang.reflect.Type;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -75,10 +87,27 @@ public final class StrayServer extends PluginBase {
     private boolean pendingShutdown = false;
 
     @Override
+    public void onLoad() {
+        this.saveDefaultConfig();
+
+        Miwiklark.GSON = new Gson().newBuilder()
+                .registerTypeAdapter(Vector3.class, new Vector3Serializer())
+                .registerTypeAdapter(Position.class, new PositionSerializer())
+                .registerTypeAdapter(Location.class, new LocationSerializer())
+                .create();
+
+        if (!this.getConfig().getBoolean("mongodb.enabled")) return;
+
+        try {
+            Miwiklark.authMongo(this.getConfig().getString("mongodb.uri"));
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to authenticate to MongoDB", e);
+        }
+    }
+
+    @Override
     public void onEnable() {
         instance = this;
-
-        this.saveDefaultConfig();
 
         Thread.setDefaultUncaughtExceptionHandler(new ExceptionLogger(
                 this.getConfig().getString("server.name"),
@@ -117,6 +146,39 @@ public final class StrayServer extends PluginBase {
 
         this.getServer().getCommandMap().register("joinqueue", new JoinQueueCommand("joinqueue", "Join the queue for a server"));
         this.getServer().getCommandMap().register("leavequeue", new LeaveQueueCommand("leavequeue", "Leave the queue for a server"));
+        this.getServer().getCommandMap().register("lobby", new LobbyCommand("lobby", "Connect to a lobby server"));
+
+        this.getServer().getScheduler().scheduleRepeatingTask(
+                () -> {
+                    for (Player player : this.getServer().getOnlinePlayers().values()) {
+                        if (!player.isOnline()) continue;
+
+                        LocalPlayer localPlayer = this.playerObjectCache.findById(player.getLoginChainData().getXUID()).orElse(null);
+                        if (localPlayer == null) continue;
+
+                        QueueSlot queueSlot = localPlayer.getQueueSlot();
+                        if (queueSlot == null) continue;
+
+                        ServerInfo serverInfo = MonitorRegistry.getInstance()
+                                .getServerInfoObjectCache()
+                                .findById(queueSlot.getServerName().toLowerCase())
+                                .orElse(null);
+
+                        player.sendMessage(TextFormat.colorize(ServerPacketHandler.wrapMessage(
+                                localPlayer.getXuid(),
+                                new QueueInfo(
+                                        queueSlot.getSlot(),
+                                        serverInfo != null ? serverInfo.getQueuedPlayers() : 0,
+                                        serverInfo != null ? serverInfo.getCurrentPlayers() : 0,
+                                        serverInfo != null ? serverInfo.getMaxSlots() : 0,
+                                        ServerInfo.getDisplayName(queueSlot.getServerName(), serverInfo != null ? serverInfo.getServerStatus() : ServerStatus.OFFLINE)
+                                )
+                        )));
+                    }
+                },
+                20 * 20,
+                true
+        );
     }
 
     public void onDisable() {
@@ -154,7 +216,9 @@ public final class StrayServer extends PluginBase {
         StrayAPI.getPublisherRepository().publish(
                 ServerHandshakePacket.create(
                         this.serverName,
-                        this.serverGroup
+                        this.serverGroup,
+                        this.getServer().getMaxPlayers(),
+                        this.getServer().hasWhitelist() ? ServerStatus.MAINTENANCE : ServerStatus.ONLINE
                 ),
                 true
         );
@@ -218,5 +282,107 @@ public final class StrayServer extends PluginBase {
                 serverInfo.getName(),
                 serverInfo.getGroup()
         ));
+    }
+
+    public static class Vector3Serializer implements JsonSerializer<Vector3>, JsonDeserializer<Vector3> {
+
+        @Override
+        public Vector3 deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            if (jsonObject == null) return null;
+
+            return new Vector3(
+                    jsonObject.get("x").getAsDouble(),
+                    jsonObject.get("y").getAsDouble(),
+                    jsonObject.get("z").getAsDouble()
+            );
+        }
+
+        @Override
+        public JsonElement serialize(Vector3 vector3, Type type, JsonSerializationContext jsonSerializationContext) {
+            JsonObject jsonObject = new JsonObject();
+
+            jsonObject.addProperty("x", vector3.x);
+            jsonObject.addProperty("y", vector3.y);
+            jsonObject.addProperty("z", vector3.z);
+
+            return jsonObject;
+        }
+    }
+
+    public static class PositionSerializer implements JsonSerializer<Position>, JsonDeserializer<Position> {
+
+        @Override
+        public @Nullable Position deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            if (jsonObject == null) return null;
+
+            String worldName = jsonObject.get("world").getAsString();
+            if (worldName == null || worldName.isEmpty()) return null;
+
+            Level level = Server.getInstance().getLevelByName(worldName);
+            if (level == null) {
+                throw new JsonIOException("The world " + worldName + " not was found");
+            }
+
+            return new Position(
+                    jsonObject.get("x").getAsDouble(),
+                    jsonObject.get("y").getAsDouble(),
+                    jsonObject.get("z").getAsDouble(),
+                    level
+            );
+        }
+
+        @Override
+        public JsonElement serialize(Position position, Type type, JsonSerializationContext jsonSerializationContext) {
+            JsonObject jsonObject = new JsonObject();
+
+            jsonObject.addProperty("x", position.x);
+            jsonObject.addProperty("y", position.y);
+            jsonObject.addProperty("z", position.z);
+            jsonObject.addProperty("world", position.getLevel().getFolderName());
+
+            return jsonObject;
+        }
+    }
+
+    public static class LocationSerializer implements JsonSerializer<Location>, JsonDeserializer<Location> {
+
+        @Override
+        public @Nullable Location deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            if (jsonObject == null) return null;
+
+            String worldName = jsonObject.get("world").getAsString();
+            if (worldName == null || worldName.isEmpty()) return null;
+
+            Level level = Server.getInstance().getLevelByName(worldName);
+            if (level == null) {
+                throw new JsonIOException("The world " + worldName + " not was found");
+            }
+
+            return new Location(
+                    jsonObject.get("x").getAsDouble(),
+                    jsonObject.get("y").getAsDouble(),
+                    jsonObject.get("z").getAsDouble(),
+                    jsonObject.get("yaw").getAsFloat(),
+                    jsonObject.get("pitch").getAsFloat(),
+                    level
+            );
+        }
+
+        @Override
+        public JsonElement serialize(Location location, Type type, JsonSerializationContext jsonSerializationContext) {
+            JsonObject jsonObject = new JsonObject();
+
+            jsonObject.addProperty("x", location.x);
+            jsonObject.addProperty("y", location.y);
+            jsonObject.addProperty("z", location.z);
+            jsonObject.addProperty("yaw", location.yaw);
+            jsonObject.addProperty("pitch", location.pitch);
+            jsonObject.addProperty("world", location.getLevel().getFolderName());
+
+            return jsonObject;
+        }
     }
 }

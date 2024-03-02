@@ -61,11 +61,7 @@ public final class ServerPacketHandler {
 
         if (packet.isRequested()) {
             Promise<QueueInfo> promise = localPlayer.getQueueInfoPromise();
-            if (promise == null) {
-                System.out.println("Promise is null!");
-
-                return;
-            }
+            if (promise == null) return;
 
             promise.complete(queueInfo);
 
@@ -91,7 +87,7 @@ public final class ServerPacketHandler {
 
         if (queueSlot.getSlot() > 0) return;
 
-        player.sendMessage(TextFormat.GREEN + "You are now connecting to " + TextFormat.GOLD + TextFormat.colorize(queueInfo.getDisplayName()) + TextFormat.GREEN + "...");
+        player.sendMessage(TextFormat.YELLOW + TextFormat.BOLD.toString() + "QUEUE " + TextFormat.DARK_GRAY + "» " + TextFormat.RESET + TextFormat.GRAY + "Sending you to " + TextFormat.WHITE + queueSlot.getServerName() + TextFormat.GRAY + "...");
 
         localPlayer.setQueueSlot(null);
 
@@ -106,7 +102,7 @@ public final class ServerPacketHandler {
     }
 
     public static @NonNull String wrapMessage(@NonNull String xuid, @NonNull QueueInfo queueInfo) {
-        String message = "";
+        String message = "&6&lQueue Reminder&r\n&e\n";
         String groupPrefix = getPlayerGroupPrefix(xuid);
 
         int position = queueInfo.getPosition();
@@ -118,7 +114,7 @@ public final class ServerPacketHandler {
 
         if (position == 0) position = 1;
 
-        message += "&8&l>&r&f Queue: &6" + queueInfo.getDisplayName() + "\n&8&l>&r&f Position: &6#" + position + "/" + queueInfo.getSize();
+        message += "&8&l>&r&f Queue: &6" + queueInfo.getDisplayName() + "\n&8&l>&r&f Position: &6#" + position + "/" + queueInfo.getSize() + "\n&c";
 
         return message;
     }
