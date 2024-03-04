@@ -66,7 +66,7 @@ public final class StrayProxy extends Plugin {
                         serverInfo.poll();
                     }
                 },
-                30,
+                35,
                 true
         );
     }

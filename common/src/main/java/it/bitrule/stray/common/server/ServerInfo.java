@@ -42,11 +42,12 @@ public final class ServerInfo {
      * Refreshes the positions of the players in the queue
      * @param sourceXuid The source XUID
      */
-    public void refreshPositions(@Nullable String sourceXuid) {
+    public void refreshPositions(@Nullable String sourceXuid, boolean polled) {
         AtomicInteger slotCounter = new AtomicInteger(1);
 
         String serverDisplayName = getDisplayName(this.name, this.serverStatus);
         int size = this.queueSlots.size();
+        if (polled) size--;
 
         for (QueueSlot queueSlot : this.queueSlots) {
             if (queueSlot.getSlot() != 0) {
@@ -58,7 +59,7 @@ public final class ServerInfo {
                             queueSlot.getXuid(),
                             serverDisplayName,
                             queueSlot.getSlot(),
-                            size,
+                            queueSlot.getSlot() > 0 ? size : size + 1,
                             this.currentPlayers,
                             this.maxSlots,
                             sourceXuid != null && sourceXuid.equals(queueSlot.getXuid())
@@ -91,7 +92,7 @@ public final class ServerInfo {
 
         queueSlot.setSlot(0);
 
-        this.refreshPositions(null);
+        this.refreshPositions(null, true);
 
         this.queueSlots.remove(queueSlot);
     }

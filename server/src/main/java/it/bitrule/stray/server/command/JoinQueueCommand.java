@@ -99,7 +99,7 @@ public final class JoinQueueCommand extends Command {
 
             newQueueSlot.setSlot(queueInfo.getPosition());
 
-            String message = "&aYou have joined the queue for &6" + queueInfo.getDisplayName() + "&a!\n";
+            String message = "&e&lQUEUE &8&l»&r &7You have joined the queue for &f" + serverInfo.getName() + "&7!\n";
             message += ServerPacketHandler.wrapMessage(((Player) sender).getLoginChainData().getXUID(), queueInfo);
 
             sender.sendMessage(TextFormat.colorize(message));

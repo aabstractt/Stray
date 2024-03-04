@@ -83,9 +83,11 @@ public final class ServerPacketHandler {
         Player player = Server.getInstance().getPlayerExact(localPlayer.getName());
         if (player == null || !player.isOnline()) return;
 
-        player.sendMessage(TextFormat.colorize(wrapMessage(localPlayer.getXuid(), queueInfo)));
+        if (queueSlot.getSlot() > 0) {
+            player.sendMessage(TextFormat.colorize(wrapMessage(localPlayer.getXuid(), queueInfo)));
 
-        if (queueSlot.getSlot() > 0) return;
+            return;
+        }
 
         player.sendMessage(TextFormat.YELLOW + TextFormat.BOLD.toString() + "QUEUE " + TextFormat.DARK_GRAY + "» " + TextFormat.RESET + TextFormat.GRAY + "Sending you to " + TextFormat.WHITE + queueSlot.getServerName() + TextFormat.GRAY + "...");
 
@@ -102,7 +104,7 @@ public final class ServerPacketHandler {
     }
 
     public static @NonNull String wrapMessage(@NonNull String xuid, @NonNull QueueInfo queueInfo) {
-        String message = "&6&lQueue Reminder&r\n&e\n";
+        String message = "&e&lQueue Reminder&r\n&e\n";
         String groupPrefix = getPlayerGroupPrefix(xuid);
 
         int position = queueInfo.getPosition();
@@ -114,7 +116,7 @@ public final class ServerPacketHandler {
 
         if (position == 0) position = 1;
 
-        message += "&8&l>&r&f Queue: &6" + queueInfo.getDisplayName() + "\n&8&l>&r&f Position: &6#" + position + "/" + queueInfo.getSize() + "\n&c";
+        message += "&8&l»&r&f Queue: &e" + queueInfo.getDisplayName() + "\n&8&l»&r&f Position: &e#" + position + "/" + queueInfo.getSize() + "\n&c";
 
         return message;
     }

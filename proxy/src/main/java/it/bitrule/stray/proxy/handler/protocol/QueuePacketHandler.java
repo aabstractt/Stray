@@ -37,6 +37,6 @@ public final class QueuePacketHandler {
             ));
         }
 
-        Promise.runAsync(() -> serverInfo.refreshPositions(packet.getXuid()));
+        Promise.runAsync(() -> serverInfo.refreshPositions(packet.getXuid(), false));
     }
 }
