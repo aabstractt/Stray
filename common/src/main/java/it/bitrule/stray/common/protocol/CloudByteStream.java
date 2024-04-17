@@ -66,6 +66,10 @@ public final class CloudByteStream {
         return this.stream.getInt() == 1;
     }
 
+    public int remaining() {
+        return this.stream.remaining();
+    }
+
     public byte[] toArray() {
         return this.stream.array();
     }

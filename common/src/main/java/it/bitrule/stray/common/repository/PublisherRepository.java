@@ -13,14 +13,12 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @RequiredArgsConstructor
 public final class PublisherRepository {
 
+    private final @NonNull Map<UUID, Promise<CloudPacket>> conversationMap = new HashMap<>();
     private final @NonNull Map<Integer, Class<? extends CloudPacket>> packetPool = new HashMap<>();
     private final @NonNull Set<Object> packetHandlers = new HashSet<>();
 
@@ -47,7 +45,7 @@ public final class PublisherRepository {
     /**
      * Publish a packet to the channel
      * @param packet the packet to publish
-     * @param async if the publish should be async
+     * @param async if the publishing should be async
      */
     public void publish(@NonNull CloudPacket packet, boolean async) {
         try {
@@ -68,6 +66,36 @@ public final class PublisherRepository {
         } else {
             runnable.run();
         }
+    }
+
+    /**
+     * Supply a packet to the channel
+     * @param packet the packet to supply
+     * @param async if the supplying should be async
+     * @return the promise of the packet
+     * @param <T> the type of the packet
+     */
+    public @NonNull <T extends CloudPacket> Promise<T> supplyPublish(@NonNull CloudPacket packet, boolean async) {
+        CloudByteStream stream = new CloudByteStream(ByteBuffer.allocate(10000));
+
+        stream.writeInt(packet.pid());
+        packet.encode(stream);
+
+        UUID conversationId = UUID.randomUUID();
+        stream.writeString(conversationId.toString());
+
+        Runnable runnable = () -> this.redisRepository.runCommand(jedis -> jedis.publish(this.channelName.getBytes(StandardCharsets.UTF_8), stream.toArray()));
+
+        if (async) {
+            Promise.runAsync(runnable);
+        } else {
+            runnable.run();
+        }
+
+        Promise<CloudPacket> promise = new Promise<>();
+        this.conversationMap.put(conversationId, promise);
+
+        return (Promise<T>) promise;
     }
 
     public void registerPacket(@NonNull CloudPacket... packets) {
@@ -134,6 +162,15 @@ public final class PublisherRepository {
                 packet.decode(stream);
 
                 handleInboundPacket(packet);
+
+//                if (stream.remaining() == 0) return;
+//
+//                Promise<CloudPacket> promise = conversationMap.remove(UUID.fromString(stream.readString()));
+//                if (promise == null) {
+//                    throw new NullPointerException("No promise found for the conversation id");
+//                }
+//
+//                promise.complete(packet);
             } catch (Exception e) {
                 System.out.println("Unhandled packet " + clazz.getSimpleName() + " due to an exception:");
 

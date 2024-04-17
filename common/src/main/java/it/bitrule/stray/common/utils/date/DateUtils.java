@@ -58,7 +58,7 @@ public final class DateUtils {
     }
 
     public @NonNull Long parseDate(@Nullable String format) {
-        if (format == null) {
+        if (format == null || format.isEmpty()) {
             return -1L;
         }
 

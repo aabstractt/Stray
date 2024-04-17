@@ -10,3 +10,11 @@ server:
 
 webhook-uri: "https://discord.com/api/webhooks/1171668870625509408/cF35Yq2WBH2s4tPERPchhTamNDlU6HtUuC7mBCCpWKR4r9mZHr0emEEX0pMR8LGdRvZk"
 metrics-address: "0.0.0.0:9955"
+
+tips:
+  - "&l&7[&l&bTIP&l&7] &l&eIf you want free rewards use /support and support your favorite Partner"
+  - "&l&7[&l&bTIP&l&7] &l&eExecute /abilities to show you all the active ability items on the current map!"
+  - "&l&7[&l&bTIP&l&7] &l&eRemember if you want to buy ranks, airdrops, keys & more visit our store at infinitynetwork.tebex.io"
+  - "&l&7[&l&bTIP&l&7] &l&eRemember you can follow us in Twitter/X we do giveaways @InfinityHCF"
+  - "&l&7[&l&bTIP&l&7] &l&eYou can join our discord https://discord.gg/infinitymcpe"
+  - "&l&7[&l&bTIP&l&7] &l&eUse /prizes to win free playtime rewards!!!"

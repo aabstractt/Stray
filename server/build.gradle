@@ -8,7 +8,8 @@ dependencies {
     implementation libs.miwiklark.get()
     implementation project(":common")
 
-    compileOnly(libs.promethus.get())
+    implementation libs.promethus.get()
+    implementation libs.jetty.get()
     compileOnly libs.mot.get()
 
     compileOnly files("lib/winker-server-2023.06.19.jar")

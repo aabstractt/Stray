@@ -28,6 +28,7 @@ import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
 import it.bitrule.stray.server.command.JoinQueueCommand;
 import it.bitrule.stray.server.command.LeaveQueueCommand;
 import it.bitrule.stray.server.command.LobbyCommand;
+import it.bitrule.stray.server.command.UpCommand;
 import it.bitrule.stray.server.listener.EventListener;
 import it.bitrule.stray.server.listener.handler.ServerPacketHandler;
 import it.bitrule.stray.server.metrics.*;
@@ -38,6 +39,9 @@ import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -86,6 +90,10 @@ public final class StrayServer extends PluginBase {
      */
     private boolean pendingShutdown = false;
 
+    private boolean loading = true;
+
+    private final @NonNull List<String> tips = new ArrayList<>();
+
     @Override
     public void onLoad() {
         this.saveDefaultConfig();
@@ -119,6 +127,8 @@ public final class StrayServer extends PluginBase {
 
         this.lastTickUpdate = System.currentTimeMillis();
 
+        this.tips.addAll(this.getConfig().getStringList("tips"));
+
         this.getServer().getScheduler().scheduleRepeatingTask(
                 () -> this.lastTickUpdate = System.currentTimeMillis(),
                 20
@@ -142,11 +152,18 @@ public final class StrayServer extends PluginBase {
                 10
         );
 
+        this.getServer().getScheduler().scheduleDelayedTask(
+                this,
+                () -> this.loading = false,
+                30
+        );
+
         this.getServer().getPluginManager().registerEvents(new EventListener(this.getConfig().getSection("scoreboard.lines").getAllMap()), this);
 
         this.getServer().getCommandMap().register("joinqueue", new JoinQueueCommand("joinqueue", "Join the queue for a server"));
         this.getServer().getCommandMap().register("leavequeue", new LeaveQueueCommand("leavequeue", "Leave the queue for a server"));
         this.getServer().getCommandMap().register("lobby", new LobbyCommand("lobby", "Connect to a lobby server"));
+        this.getServer().getCommandMap().register("up", new UpCommand("up", "Teleport up by a number of blocks"));
 
         this.getServer().getScheduler().scheduleRepeatingTask(
                 () -> {
@@ -179,6 +196,24 @@ public final class StrayServer extends PluginBase {
                 40 * 20,
                 true
         );
+
+        this.getServer().getScheduler().scheduleRepeatingTask(
+                this::publishTip,
+                20 * 60 * 2
+        );
+    }
+
+    public void publishTip() {
+        if (this.tips.isEmpty()) {
+            this.tips.addAll(this.getConfig().getStringList("tips"));
+        }
+
+        Collections.shuffle(this.tips);
+
+        String tip = this.tips.remove(0);
+        if (tip == null || tip.isEmpty()) return;
+
+        Server.getInstance().broadcastMessage(TextFormat.colorize(tip));
     }
 
     public void onDisable() {
@@ -201,7 +236,11 @@ public final class StrayServer extends PluginBase {
             throw new IllegalStateException("Server handshake not initialized");
         }
 
-        if (System.currentTimeMillis() - this.lastTickUpdate >= 5000) {
+        if (this.loading) {
+            this.lastTickUpdate = System.currentTimeMillis();
+        }
+
+        if (System.currentTimeMillis() - this.lastTickUpdate >= 10000L) {
             ExceptionLogger.logException(
                     this.serverName,
                     this.getConfig().getString("webhook-uri"),

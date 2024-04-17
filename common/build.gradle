@@ -5,8 +5,8 @@ plugins {
 dependencies {
     implementation(libs.googleCollections.get())
     implementation(libs.apacheCommons.get())
-    implementation(libs.promethus.get())
-    implementation(libs.jetty.get())
+    compileOnly(libs.promethus.get())
+    compileOnly(libs.jetty.get())
 
     compileOnly libs.jedis.get()
 }

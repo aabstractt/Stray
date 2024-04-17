@@ -3,11 +3,12 @@ plugins {
 }
 
 dependencies {
+    implementation libs.promethus.get()
     implementation project(":common")
-
-    compileOnly libs.promethus.get()
-    compileOnly libs.waterdog.get()
+    implementation libs.jetty.get()
     implementation libs.jedis.get()
+
+    compileOnly libs.waterdog.get()
 }
 
 tasks {
