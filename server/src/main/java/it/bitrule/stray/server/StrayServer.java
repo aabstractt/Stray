@@ -297,7 +297,6 @@ public final class StrayServer extends PluginBase {
      */
     public static @NonNull DummyBossBar getBossBar(@NonNull Player player) {
         DummyBossBar dummyBossBar = player.getDummyBossBars().values().stream()
-                .filter(bossBar -> TextFormat.clean(bossBar.getText()).contains("Treasure Island"))
                 .findFirst()
                 .orElse(null);
         if (dummyBossBar == null) {
