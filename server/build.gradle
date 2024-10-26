@@ -10,7 +10,7 @@ dependencies {
 
     implementation libs.promethus.get()
     implementation libs.jetty.get()
-    compileOnly libs.mot.get()
+    compileOnly files("lib/nukkit-MOT-0.0.4.jar")
 
     compileOnly files("lib/winker-server-2023.06.19.jar")
 }

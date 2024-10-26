@@ -19,5 +19,5 @@ promethus = "io.prometheus:simpleclient_common:0.16.0"
 waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
 mot = "cn.nukkit:nukkit:MOT-SNAPSHOT"
 
-commandapiNukkit = "it.bitrule.plorex.commands:nukkitv2:2024.0226.12"
-miwiklark = "it.bitrule.miwiklark:miwiklark-core:2024.0417.14"
+commandapiNukkit = "it.bitrule.plorex.commands:nukkitv2:2024.0420.13"
+miwiklark = "it.bitrule.miwiklark:miwiklark-core:2024.0803.19"

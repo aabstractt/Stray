@@ -39,6 +39,11 @@ public final class MetricsService {
         this.metrics.forEach(Metric::doCollect);
     }
 
+    // This method is executed after the collection of the metrics
+    public void postCollect() {
+        this.metrics.forEach(Metric::postCollect);
+    }
+
     public void stop() {
         if (this.metricsServer == null) return;
 

@@ -33,5 +33,7 @@ public final class MetricsHandler extends AbstractHandler {
         TextFormat.write004(response.getWriter(), CollectorRegistry.defaultRegistry.metricFamilySamples());
 
         baseRequest.setHandled(true);
+
+        MetricsService.getInstance().postCollect();
     }
 }

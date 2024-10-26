@@ -14,6 +14,9 @@ public abstract class Metric {
 
     public abstract void doCollect();
 
+    // This method is executed after the collection of the metrics
+    public void postCollect() {}
+
     public void register() {
         CollectorRegistry.defaultRegistry.register(collector);
     }

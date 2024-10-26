@@ -249,6 +249,8 @@ public final class StrayServer extends PluginBase {
 
             this.pendingShutdown = true;
 
+            Server.getInstance().forceShutdown("Server timeout after 10 seconds");
+
             throw new CancelException();
         }
 

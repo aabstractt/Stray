@@ -15,6 +15,7 @@ import it.bitrule.stray.proxy.handler.ReconnectHandler;
 import it.bitrule.stray.proxy.handler.protocol.QueuePacketHandler;
 import it.bitrule.stray.proxy.listener.PlayerDisconnectedListener;
 import it.bitrule.stray.proxy.listener.ServerTransferRequestListener;
+import it.bitrule.stray.proxy.metrics.ProxyNetworkMetrics;
 import it.bitrule.stray.proxy.metrics.QueueMetrics;
 import it.bitrule.stray.proxy.utils.ProxyConfiguration;
 import lombok.NonNull;
@@ -43,7 +44,13 @@ public final class StrayProxy extends Plugin {
                 this.getConfig().getString("webhook-uri")
         ));
 
+        ProxyNetworkMetrics proxyNetworkMetrics = new ProxyNetworkMetrics(this.getConfig().getString("server.name"));
+
+        MetricsService.getInstance().registerMetric(proxyNetworkMetrics);
         MetricsService.getInstance().registerMetric(new QueueMetrics());
+
+        this.getProxy().setNetworkMetrics(proxyNetworkMetrics);
+
         StrayAPI.getInstance().start(new ProxyConfiguration(this.getConfig()));
         StrayAPI.getPublisherRepository().addPacketHandler(new QueuePacketHandler());
 
