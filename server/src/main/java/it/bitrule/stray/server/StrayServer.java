@@ -7,6 +7,8 @@ import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.plugin.PluginBase;
+import cn.nukkit.utils.BossBarColor;
+import cn.nukkit.utils.DummyBossBar;
 import cn.nukkit.utils.TextFormat;
 import com.google.gson.*;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -283,6 +285,30 @@ public final class StrayServer extends PluginBase {
                 ),
                 true
         );
+    }
+
+    /**
+     * Get the bossbar for a player
+     * If they don't have a bossbar, create a new one
+     * YOU MUST CALL {@link Player#createBossBar(DummyBossBar)} TO SHOW THE BOSSBAR
+     *
+     * @param player the player
+     * @return the bossbar
+     */
+    public static @NonNull DummyBossBar getBossBar(@NonNull Player player) {
+        DummyBossBar dummyBossBar = player.getDummyBossBars().values().stream()
+                .filter(bossBar -> TextFormat.clean(bossBar.getText()).contains("Treasure Island"))
+                .findFirst()
+                .orElse(null);
+        if (dummyBossBar == null) {
+            dummyBossBar = new DummyBossBar.Builder(player)
+                    .text("")
+                    .length(100)
+                    .color(BossBarColor.YELLOW)
+                    .build();
+        }
+
+        return dummyBossBar;
     }
 
     /**
