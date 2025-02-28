@@ -1,0 +1,20 @@
+plugins {
+    alias(libs.plugins.shadow)
+}
+
+dependencies {
+    implementation project(":utils")
+
+    compileOnly files("../libs/nukkit-MOT-0.0.4.jar")
+}
+
+tasks {
+    build {
+        dependsOn(shadowJar)
+    }
+
+    compileJava {
+        options.encoding = "UTF-8"
+        options.compilerArgs.add("-Xpkginfo:always")
+    }
+}

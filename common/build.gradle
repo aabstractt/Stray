@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    implementation project(':utils')
+
     implementation(libs.googleCollections.get())
     implementation(libs.apacheCommons.get())
     compileOnly(libs.promethus.get())

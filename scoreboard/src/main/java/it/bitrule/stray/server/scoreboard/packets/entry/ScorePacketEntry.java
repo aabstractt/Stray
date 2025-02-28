@@ -1,4 +1,4 @@
-package it.bitrule.stray.server.player.scoreboard.packets.entry;
+package it.bitrule.stray.server.scoreboard.packets.entry;
 
 public class ScorePacketEntry {
 

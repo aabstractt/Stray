@@ -30,8 +30,8 @@ subprojects {
     }
 
     dependencies {
-        implementation rootProject.libs.annotations.get()
-        implementation rootProject.libs.lombok.get()
+        implementation libs.annotations.get()
+        implementation libs.lombok.get()
 
         annotationProcessor rootProject.libs.lombok.get()
     }

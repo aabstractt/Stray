@@ -1,13 +1,13 @@
-package it.bitrule.stray.server.player.scoreboard;
+package it.bitrule.stray.server.scoreboard;
 
 import cn.nukkit.utils.TextFormat;
-import it.bitrule.stray.server.player.LocalPlayer;
-import it.bitrule.stray.server.player.scoreboard.packets.entry.ScorePacketEntry;
+import it.bitrule.stray.server.ScoreboardManager;
+import it.bitrule.stray.server.scoreboard.packets.entry.ScorePacketEntry;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
 import java.util.Objects;
 
 @RequiredArgsConstructor @Data
@@ -75,7 +75,7 @@ public final class ScoreboardLine {
     public @NonNull ScorePacketEntry createPacketEntry(int targetSlot) {
         return new ScorePacketEntry() {{
             this.scoreboardId = targetSlot;
-            this.objectiveName = LocalPlayer.OBJECTIVE_NAME;
+            this.objectiveName = ScoreboardManager.OBJECTIVE_NAME;
             this.score = targetSlot;
 
             this.type = ScorePacketEntry.TYPE_FAKE_PLAYER;

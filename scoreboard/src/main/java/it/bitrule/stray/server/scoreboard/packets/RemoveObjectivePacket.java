@@ -1,4 +1,4 @@
-package it.bitrule.stray.server.player.scoreboard.packets;
+package it.bitrule.stray.server.scoreboard.packets;
 
 import cn.nukkit.network.protocol.DataPacket;
 

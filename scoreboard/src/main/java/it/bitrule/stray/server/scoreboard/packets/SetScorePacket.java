@@ -1,7 +1,7 @@
-package it.bitrule.stray.server.player.scoreboard.packets;
+package it.bitrule.stray.server.scoreboard.packets;
 
 import cn.nukkit.network.protocol.DataPacket;
-import it.bitrule.stray.server.player.scoreboard.packets.entry.ScorePacketEntry;
+import it.bitrule.stray.server.scoreboard.packets.entry.ScorePacketEntry;
 
 public class SetScorePacket extends DataPacket {
 
