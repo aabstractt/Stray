@@ -1,3 +1,3 @@
 rootProject.name = "Stray"
 
-include("server-utils", "utils", "scoreboard")
+include("server-utils", "utils", "scoreboard", "server", "common")

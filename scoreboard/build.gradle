@@ -5,7 +5,7 @@ plugins {
 dependencies {
     implementation project(":utils")
 
-    compileOnly files("../libs/nukkit-MOT-0.0.4.jar")
+    compileOnly files("../libs/powernukkitx.jar")
 }
 
 tasks {

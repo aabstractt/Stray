@@ -33,7 +33,7 @@ subprojects {
         implementation libs.annotations.get()
         implementation libs.lombok.get()
 
-        annotationProcessor rootProject.libs.lombok.get()
+        annotationProcessor libs.lombok.get()
     }
 
     tasks {

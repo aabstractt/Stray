@@ -2,9 +2,12 @@ package it.bitrule.stray.server;
 
 import cn.nukkit.Player;
 import cn.nukkit.Server;
-import cn.nukkit.network.protocol.types.DisplaySlot;
-import cn.nukkit.network.protocol.types.SortOrder;
+import cn.nukkit.network.protocol.RemoveObjectivePacket;
+import cn.nukkit.network.protocol.SetDisplayObjectivePacket;
+import cn.nukkit.network.protocol.SetScorePacket;
 import cn.nukkit.plugin.PluginBase;
+import cn.nukkit.scoreboard.data.DisplaySlot;
+import cn.nukkit.scoreboard.data.SortOrder;
 import cn.nukkit.utils.BossBarColor;
 import cn.nukkit.utils.ConfigSection;
 import cn.nukkit.utils.DummyBossBar;
@@ -12,10 +15,6 @@ import cn.nukkit.utils.TextFormat;
 import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
 import it.bitrule.stray.server.scoreboard.ScoreboardLine;
 import it.bitrule.stray.server.scoreboard.UpdateStatus;
-import it.bitrule.stray.server.scoreboard.packets.RemoveObjectivePacket;
-import it.bitrule.stray.server.scoreboard.packets.SetDisplayObjectivePacket;
-import it.bitrule.stray.server.scoreboard.packets.SetScorePacket;
-import it.bitrule.stray.server.scoreboard.packets.entry.ScorePacketEntry;
 import lombok.Getter;
 import lombok.NonNull;
 import org.jetbrains.annotations.Nullable;
@@ -110,16 +109,13 @@ public final class ScoreboardManager {
 
         this.scoreboardLines.put(player.getName().toLowerCase(), lines);
 
-        player.dataPacket(new SetDisplayObjectivePacket() {{
-            this.displaySlot = DisplaySlot.SIDEBAR.getSlotName();
-
-            this.objectiveName = OBJECTIVE_NAME;
-            this.displayName = TextFormat.colorize(title);
-
-            this.criteriaName = "dummy";
-
-            this.sortOrder = SortOrder.ASCENDING.ordinal();
-        }});
+        player.dataPacket(new SetDisplayObjectivePacket(
+                DisplaySlot.SIDEBAR,
+                OBJECTIVE_NAME,
+                TextFormat.colorize(title),
+                "dummy",
+                SortOrder.ASCENDING
+        ));
 
         this.update(player);
     }
@@ -138,8 +134,8 @@ public final class ScoreboardManager {
         Set<ScoreboardLine> scoreboardLines = this.scoreboardLines.get(player.getName().toLowerCase());
         if (scoreboardLines == null) return;
 
-        List<ScorePacketEntry> entriesRemoved = new ArrayList<>();
-        List<ScorePacketEntry> entriesAdded = new ArrayList<>();
+        List<SetScorePacket.ScoreInfo> entriesRemoved = new ArrayList<>();
+        List<SetScorePacket.ScoreInfo> entriesAdded = new ArrayList<>();
         AtomicInteger slotCounter = new AtomicInteger(0);
 
         scoreboardLines.stream()
@@ -155,27 +151,27 @@ public final class ScoreboardManager {
                     if (updateStatus.equals(UpdateStatus.NON_UPDATED) && scoreboardLine.getText() != null) {
                         slotCounter.incrementAndGet();
                     } else if (updateStatus.equals(UpdateStatus.REMOVED) || oldText != null) {
-                        entriesRemoved.add(scoreboardLine.createPacketEntry(oldSlot));
+                        entriesRemoved.add(scoreboardLine.createScoreInfo(oldSlot));
                     }
 
                     if (updateStatus.nonUpdated()) return;
 
-                    entriesAdded.add(scoreboardLine.createPacketEntry());
+                    entriesAdded.add(scoreboardLine.createScoreInfo());
 
                     slotCounter.incrementAndGet();
                 });
 
         if (!entriesRemoved.isEmpty()) {
             player.dataPacket(new SetScorePacket() {{
-                this.type = SetScorePacket.TYPE_REMOVE;
-                this.entries = entriesRemoved.toArray(new ScorePacketEntry[0]);
+                this.action = Action.REMOVE;
+                this.infos = entriesRemoved;
             }});
         }
 
         if (!entriesAdded.isEmpty()) {
-            player.dataPacket(new SetScorePacket() {{
-                this.type = SetScorePacket.TYPE_CHANGE;
-                this.entries = entriesAdded.toArray(new ScorePacketEntry[0]);
+            player.dataPacket(new cn.nukkit.network.protocol.SetScorePacket() {{
+                this.action = Action.SET;
+                this.infos = entriesAdded;
             }});
         }
 

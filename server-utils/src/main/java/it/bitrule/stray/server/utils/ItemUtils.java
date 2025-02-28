@@ -43,9 +43,9 @@ public final class ItemUtils {
 
         CompoundTag compoundTag = item.getOrCreateNamedTag();
         CompoundTag mainTag = compoundTag.getCompound("chorpi");
-        if (mainTag == null) mainTag = new CompoundTag("chorpi");
+        if (mainTag == null) mainTag = new CompoundTag();
 
-        mainTag.put(key, new StringTag(key, value));
+        mainTag.put(key, new StringTag(value));
         compoundTag.putCompound("chorpi", mainTag);
 
         item.setNamedTag(compoundTag);
@@ -81,9 +81,9 @@ public final class ItemUtils {
 
         CompoundTag compoundTag = item.getOrCreateNamedTag();
         CompoundTag mainTag = compoundTag.getCompound("chorpi");
-        if (mainTag == null) mainTag = new CompoundTag("chorpi");
+        if (mainTag == null) mainTag = new CompoundTag();
 
-        mainTag.put(key, new IntTag(key, value));
+        mainTag.put(key, new IntTag(value));
         compoundTag.putCompound("chorpi", mainTag);
 
         item.setNamedTag(compoundTag);
@@ -124,9 +124,9 @@ public final class ItemUtils {
 
         CompoundTag compoundTag = item.getOrCreateNamedTag();
         CompoundTag mainTag = compoundTag.getCompound("chorpi");
-        if (mainTag == null) mainTag = new CompoundTag("chorpi");
+        if (mainTag == null) mainTag = new CompoundTag();
 
-        mainTag.put(key, new ListTag<>(key, value.stream().map(v -> new StringTag(v, v)).toList()));
+        mainTag.put(key, new ListTag<>(value.stream().map(StringTag::new).toList()));
         compoundTag.putCompound("chorpi", mainTag);
 
         item.setNamedTag(compoundTag);

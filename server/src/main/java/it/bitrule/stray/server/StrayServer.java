@@ -7,8 +7,6 @@ import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.plugin.PluginBase;
-import cn.nukkit.utils.BossBarColor;
-import cn.nukkit.utils.DummyBossBar;
 import cn.nukkit.utils.TextFormat;
 import com.google.gson.*;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -253,7 +251,7 @@ public final class StrayServer extends PluginBase {
 
             this.pendingShutdown = true;
 
-            Server.getInstance().forceShutdown("Server timeout after 10 seconds");
+            Server.getInstance().forceShutdown();
 
             throw new CancelException();
         }
@@ -268,7 +266,7 @@ public final class StrayServer extends PluginBase {
                 true
         );
 
-        int currentPlayers = this.getServer().getOnlinePlayersCount();
+        int currentPlayers = this.getServer().getOnlinePlayers().size();
         boolean whitelisted = this.getServer().hasWhitelist();
 
         if (currentPlayers == this.lastPlayersCount && this.whitelisted == whitelisted) return;

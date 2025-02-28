@@ -14,7 +14,7 @@ dependencies {
 
     implementation libs.promethus.get()
     implementation libs.jetty.get()
-    compileOnly files("../libs/nukkit-MOT-0.0.4.jar")
+    compileOnly files("../libs/powernukkitx.jar")
 
     compileOnly files("../libs/winker-server-2023.06.19.jar")
 }

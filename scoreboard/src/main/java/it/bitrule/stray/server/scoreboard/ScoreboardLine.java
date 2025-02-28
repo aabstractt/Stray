@@ -1,8 +1,8 @@
 package it.bitrule.stray.server.scoreboard;
 
+import cn.nukkit.network.protocol.SetScorePacket;
 import cn.nukkit.utils.TextFormat;
 import it.bitrule.stray.server.ScoreboardManager;
-import it.bitrule.stray.server.scoreboard.packets.entry.ScorePacketEntry;
 import lombok.Data;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -68,20 +68,16 @@ public final class ScoreboardLine {
         return text != null ? UpdateStatus.UPDATED : UpdateStatus.REMOVED;
     }
 
-    public @NonNull ScorePacketEntry createPacketEntry() {
-        return this.createPacketEntry(this.currentSlot);
+    public @NonNull SetScorePacket.ScoreInfo createScoreInfo() {
+        return this.createScoreInfo(this.currentSlot);
     }
 
-    public @NonNull ScorePacketEntry createPacketEntry(int targetSlot) {
-        return new ScorePacketEntry() {{
-            this.scoreboardId = targetSlot;
-            this.objectiveName = ScoreboardManager.OBJECTIVE_NAME;
-            this.score = targetSlot;
-
-            this.type = ScorePacketEntry.TYPE_FAKE_PLAYER;
-
-            this.entityUniqueId = targetSlot;
-            this.customName = TextFormat.colorize(ScoreboardLine.this.primaryText + (ScoreboardLine.this.text != null ? ScoreboardLine.this.text : ""));
-        }};
+    public @NonNull SetScorePacket.ScoreInfo createScoreInfo(int targetSlot) {
+        return new SetScorePacket.ScoreInfo(
+                targetSlot,
+                ScoreboardManager.OBJECTIVE_NAME,
+                targetSlot,
+                TextFormat.colorize(this.primaryText + (this.text != null ? this.text : ""))
+        );
     }
 }
