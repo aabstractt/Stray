@@ -3,8 +3,10 @@ plugins {
 }
 
 dependencies {
-    implementation libs.promethus.get()
     implementation project(":common")
+    implementation project(":utils")
+
+    implementation libs.promethus.get()
     implementation libs.jetty.get()
     implementation libs.jedis.get()
 

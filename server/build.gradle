@@ -4,15 +4,19 @@ plugins {
 }
 
 dependencies {
+    implementation project(":server-utils")
+    implementation project(":scoreboard")
+    implementation project(":common")
+    implementation project(":utils")
+
     implementation(libs.commandapiNukkit.get())
     implementation libs.miwiklark.get()
-    implementation project(":common")
 
     implementation libs.promethus.get()
     implementation libs.jetty.get()
-    compileOnly files("lib/nukkit-MOT-0.0.4.jar")
+    compileOnly files("../libs/powernukkitx.jar")
 
-    compileOnly files("lib/winker-server-2023.06.19.jar")
+    compileOnly files("../libs/winker-server-2023.06.19.jar")
 }
 
 tasks {

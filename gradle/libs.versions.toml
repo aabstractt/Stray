@@ -5,7 +5,7 @@ bukkitPluginYAML = "net.minecrell.plugin-yml.bukkit:0.5.1"
 nukkitPluginYAML = "net.minecrell.plugin-yml.nukkit:0.5.1"
 
 [libraries]
-lombok = "org.projectlombok:lombok:1.18.24"
+lombok = "org.projectlombok:lombok:1.18.30"
 mongodb = "org.mongodb:mongodb-driver-sync:4.8.1"
 gson = "com.google.code.gson:gson:2.10.1"
 jedis = "redis.clients:jedis:5.0.0-alpha2"
@@ -17,7 +17,6 @@ jetty = "org.eclipse.jetty:jetty-server:11.0.15"
 promethus = "io.prometheus:simpleclient_common:0.16.0"
 
 waterdog = "dev.waterdog.waterdogpe:waterdog:2.0.0-SNAPSHOT"
-mot = "cn.nukkit:nukkit:MOT-SNAPSHOT"
 
 commandapiNukkit = "it.bitrule.plorex.commands:nukkitv2:2024.0420.13"
 miwiklark = "it.bitrule.miwiklark:miwiklark-core:2024.0803.19"

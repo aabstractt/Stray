@@ -7,8 +7,6 @@ import cn.nukkit.level.Location;
 import cn.nukkit.level.Position;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.plugin.PluginBase;
-import cn.nukkit.utils.BossBarColor;
-import cn.nukkit.utils.DummyBossBar;
 import cn.nukkit.utils.TextFormat;
 import com.google.gson.*;
 import it.bitrule.miwiklark.common.Miwiklark;
@@ -160,7 +158,9 @@ public final class StrayServer extends PluginBase {
                 30
         );
 
-        this.getServer().getPluginManager().registerEvents(new EventListener(this.getConfig().getSection("scoreboard.lines").getAllMap()), this);
+        this.getServer().getPluginManager().registerEvents(new EventListener(), this);
+
+        ScoreboardManager.getInstance().init(this);
 
         this.getServer().getCommandMap().register("joinqueue", new JoinQueueCommand("joinqueue", "Join the queue for a server"));
         this.getServer().getCommandMap().register("leavequeue", new LeaveQueueCommand("leavequeue", "Leave the queue for a server"));
@@ -251,7 +251,7 @@ public final class StrayServer extends PluginBase {
 
             this.pendingShutdown = true;
 
-            Server.getInstance().forceShutdown("Server timeout after 10 seconds");
+            Server.getInstance().forceShutdown();
 
             throw new CancelException();
         }
@@ -266,7 +266,7 @@ public final class StrayServer extends PluginBase {
                 true
         );
 
-        int currentPlayers = this.getServer().getOnlinePlayersCount();
+        int currentPlayers = this.getServer().getOnlinePlayers().size();
         boolean whitelisted = this.getServer().hasWhitelist();
 
         if (currentPlayers == this.lastPlayersCount && this.whitelisted == whitelisted) return;
@@ -285,29 +285,6 @@ public final class StrayServer extends PluginBase {
                 ),
                 true
         );
-    }
-
-    /**
-     * Get the bossbar for a player
-     * If they don't have a bossbar, create a new one
-     * YOU MUST CALL {@link Player#createBossBar(DummyBossBar)} TO SHOW THE BOSSBAR
-     *
-     * @param player the player
-     * @return the bossbar
-     */
-    public static @NonNull DummyBossBar getBossBar(@NonNull Player player) {
-        DummyBossBar dummyBossBar = player.getDummyBossBars().values().stream()
-                .findFirst()
-                .orElse(null);
-        if (dummyBossBar == null) {
-            dummyBossBar = new DummyBossBar.Builder(player)
-                    .text("")
-                    .length(100)
-                    .color(BossBarColor.YELLOW)
-                    .build();
-        }
-
-        return dummyBossBar;
     }
 
     /**

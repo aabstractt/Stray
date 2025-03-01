@@ -18,6 +18,6 @@ public final class PlayersOnlineTotal extends Metric {
 
     @Override
     public void doCollect() {
-        this.collector.labels(StrayAPI.getInstance().getServerName()).set(Server.getInstance().getOnlinePlayersCount());
+        this.collector.labels(StrayAPI.getInstance().getServerName()).set(Server.getInstance().getOnlinePlayers().size());
     }
 }

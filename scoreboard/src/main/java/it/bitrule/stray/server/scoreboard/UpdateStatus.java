@@ -1,4 +1,4 @@
-package it.bitrule.stray.server.player.scoreboard;
+package it.bitrule.stray.server.scoreboard;
 
 public enum UpdateStatus {
     UPDATED, NON_UPDATED, REMOVED;

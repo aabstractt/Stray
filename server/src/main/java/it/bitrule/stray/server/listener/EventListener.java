@@ -8,70 +8,39 @@ import cn.nukkit.event.player.PlayerQuitEvent;
 import it.bitrule.stray.common.StrayAPI;
 import it.bitrule.stray.common.protocol.RequestPlayerStatusPacket;
 import it.bitrule.stray.common.server.queue.QueueSlot;
-import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
+import it.bitrule.stray.server.ScoreboardManager;
 import it.bitrule.stray.server.StrayServer;
 import it.bitrule.stray.server.player.LocalPlayer;
 import lombok.NonNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
-import java.util.function.BiFunction;
 
 public final class EventListener implements Listener {
-
-    /**
-     * Default scoreboard lines
-     */
-    private final @NonNull Map<String, Object> defaultScoreboardLines;
-    /**
-     * Scoreboard replacer
-     */
-    public static @Nullable BiFunction<Player, String, String> scoreboardReplacer = null;
-
-    public EventListener(@NonNull Map<String, Object> defaultScoreboardLines) {
-        this.defaultScoreboardLines = defaultScoreboardLines;
-
-        TaskScheduler.getInstance().repeating(
-                () -> {
-                    if (scoreboardReplacer == null) return;
-
-                    for (LocalPlayer localPlayer : StrayServer.getInstance().getPlayerObjectCache().values()) {
-                        localPlayer.update(scoreboardReplacer);
-                    }
-                },
-                1
-        );
-    }
 
     @EventHandler
     public void onPlayerJoinEvent(@NonNull PlayerJoinEvent ev) {
         Player source = ev.getPlayer();
 
-        LocalPlayer localPlayer = new LocalPlayer(source.getLoginChainData().getXUID(), source.getName());
-
-        if (scoreboardReplacer != null) {
-            localPlayer.show(
-                    this.defaultScoreboardLines,
-                    StrayServer.getInstance().getConfig().getString("scoreboard.title")
-            );
-            localPlayer.update(scoreboardReplacer);
+        String sourceXUID = source.getLoginChainData().getXUID();
+        if (sourceXUID.isBlank()) {
+            throw new IllegalStateException("The player XUID is blank");
         }
+
+        ScoreboardManager.getInstance().show(source);
 
         StrayServer.getInstance()
                 .getPlayerObjectCache()
-                .add(localPlayer.getXuid(), localPlayer);
+                .add(sourceXUID, new LocalPlayer(sourceXUID, source.getName()));
     }
 
     @EventHandler
     public void onPlayerQuitEvent(@NonNull PlayerQuitEvent ev) {
         Player source = ev.getPlayer();
+        ScoreboardManager.getInstance().hide(source);
 
         LocalPlayer localPlayer = StrayServer.getInstance()
                 .getPlayerObjectCache()
                 .remove(source.getLoginChainData().getXUID());
         if (localPlayer == null) return;
-
-        localPlayer.hide();
 
         QueueSlot queueSlot = localPlayer.getQueueSlot();
         if (queueSlot == null) return;
