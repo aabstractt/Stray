@@ -65,6 +65,9 @@ public final class ScoreboardManager {
 
         this.title = scoreboardSection.getString("title");
         this.defaultLines = scoreboardSection.getSection("lines").getAllMap();
+        if (this.defaultLines.isEmpty()) {
+            throw new IllegalStateException("The default lines is already set");
+        }
 
         TaskScheduler.getInstance().repeating(
                 () -> {
@@ -164,19 +167,20 @@ public final class ScoreboardManager {
         if (!entriesRemoved.isEmpty()) {
             player.dataPacket(new SetScorePacket() {{
                 this.action = Action.REMOVE;
-                this.infos = entriesRemoved;
+                this.infos = new ArrayList<>(entriesRemoved);
             }});
+
+            entriesRemoved.clear();
         }
 
         if (!entriesAdded.isEmpty()) {
             player.dataPacket(new cn.nukkit.network.protocol.SetScorePacket() {{
                 this.action = Action.SET;
-                this.infos = entriesAdded;
+                this.infos = new ArrayList<>(entriesAdded);
             }});
-        }
 
-        entriesRemoved.clear();
-        entriesAdded.clear();
+            entriesAdded.clear();
+        }
     }
 
     public void hide(@NonNull Player player) {

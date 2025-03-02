@@ -10,7 +10,7 @@ dependencies {
     compileOnly(libs.promethus.get())
     compileOnly(libs.jetty.get())
 
-    compileOnly libs.jedis.get()
+    implementation libs.jedis.get()
 }
 
 tasks {

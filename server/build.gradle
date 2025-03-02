@@ -36,7 +36,7 @@ tasks {
 
 nukkit {
     main = "it.bitrule.stray.server.StrayServer"
-    api = ["1.0.0"]
+    api = ["2.0.0"]
     version = "${project.version}"
     authors = ["bitrule"]
     description = "${findProperty("plugin-description")}"

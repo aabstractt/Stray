@@ -104,7 +104,13 @@ public final class StrayServer extends PluginBase {
                 .registerTypeAdapter(Location.class, new LocationSerializer())
                 .create();
 
-        if (!this.getConfig().getBoolean("mongodb.enabled")) return;
+        if (!this.getConfig().getBoolean("mongodb.enabled")) {
+            this.getLogger().info("MongoDB is disabled, skipping authentication");
+
+            return;
+        }
+
+        this.getLogger().info("Authenticating to MongoDB");
 
         try {
             Miwiklark.authMongo(this.getConfig().getString("mongodb.uri"));
