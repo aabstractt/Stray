@@ -23,7 +23,6 @@ import it.bitrule.stray.common.server.queue.QueueSlot;
 import it.bitrule.stray.common.utils.concurrency.ConcurrentObjectCache;
 import it.bitrule.stray.common.utils.concurrency.ObjectCache;
 import it.bitrule.stray.common.utils.logger.ExceptionLogger;
-import it.bitrule.stray.common.utils.scheduler.CancelException;
 import it.bitrule.stray.common.utils.scheduler.TaskScheduler;
 import it.bitrule.stray.server.command.JoinQueueCommand;
 import it.bitrule.stray.server.command.LeaveQueueCommand;
@@ -244,24 +243,6 @@ public final class StrayServer extends PluginBase {
             throw new IllegalStateException("Server handshake not initialized");
         }
 
-        if (this.loading) {
-            this.lastTickUpdate = System.currentTimeMillis();
-        }
-
-        if (System.currentTimeMillis() - this.lastTickUpdate >= 10000L) {
-            ExceptionLogger.logException(
-                    this.serverName,
-                    this.getConfig().getString("webhook-uri"),
-                    new IllegalStateException("Server timeout after 10 seconds")
-            );
-
-            this.pendingShutdown = true;
-
-            Server.getInstance().forceShutdown();
-
-            throw new CancelException();
-        }
-
         StrayAPI.getPublisherRepository().publish(
                 ServerHandshakePacket.create(
                         this.serverName,
@@ -301,6 +282,9 @@ public final class StrayServer extends PluginBase {
     private void onServerStatusChange(@NonNull ServerInfo serverInfo, @NonNull ServerStatus newServerStatus) {
         if (serverInfo.getServerStatus().equals(newServerStatus)) return;
 
+        boolean timeout = serverInfo.isForceClosed() && newServerStatus.equals(ServerStatus.OFFLINE);
+        if (timeout) return;
+
         Consumer<String> broadcast = message -> {
             this.getLogger().info(message);
 
@@ -310,8 +294,6 @@ public final class StrayServer extends PluginBase {
                 player.sendMessage(message);
             }
         };
-
-        boolean timeout = serverInfo.isForceClosed() && newServerStatus.equals(ServerStatus.OFFLINE);
 
         broadcast.accept(String.format(
                 switch (newServerStatus) {

@@ -98,6 +98,8 @@ public final class ServerPacketHandler {
                     TransferPacket transferPacket = new TransferPacket();
                     transferPacket.address = queueSlot.getServerName();
 
+                    System.out.println("Transfering to " + transferPacket.address);
+
                     player.dataPacket(transferPacket);
                 }
         );
