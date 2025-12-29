@@ -22,13 +22,13 @@ gradlePlugin {
 tasks {
     compileKotlin {
         kotlinOptions {
-            jvmTarget = "16"
+            jvmTarget = "21"
         }
     }
 }
 
 kotlin {
     jvmToolchain {
-        languageVersion.set(JavaLanguageVersion.of(16))
+        languageVersion.set(JavaLanguageVersion.of(21))
     }
 }
